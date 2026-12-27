@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S — Holographic AI Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-radial" aria-hidden="true"></div>
+  <div class="bg-scanlines" aria-hidden="true"></div>
+
+  <!-- Corner Viewport Brackets -->
+  <div class="hud-corner hud-corner--tl" aria-hidden="true"></div>
+  <div class="hud-corner hud-corner--tr" aria-hidden="true"></div>
+  <div class="hud-corner hud-corner--bl" aria-hidden="true"></div>
+  <div class="hud-corner hud-corner--br" aria-hidden="true"></div>
+
+  <div class="hud-shell" id="hud-shell" data-state="standby" data-lang="en-IN">
+    <!-- TOP HEADER -->
+    <header class="hud-header">
+      <div class="header-left">
+        <div class="sys-badge">
+          <span class="pulse-dot" id="status-dot"></span>
+          <span class="sys-badge__label" id="system-status-text">ONLINE // STANDBY</span>
+        </div>
+        <div class="sys-meta">
+          <span>MK-VII HUD</span>
+          <span class="divider">•</span>
+          <span class="lang-indicator" id="lang-indicator">LANG: EN-IN</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="brand-lockup">
+          <span class="brand-line brand-line--left" aria-hidden="true"></span>
+          <h1 class="brand-title">J.A.R.V.I.S</h1>
+          <span class="brand-line brand-line--right" aria-hidden="true"></span>
+        </div>
+        <p class="brand-subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+        <p class="greeting-text" id="greeting-text">GOOD MORNING, SIR</p>
+      </div>
+
+      <div class="header-right">
+        <div class="clock-panel" aria-live="polite">
+          <div class="clock-time-row">
+            <span class="clock-time" id="clock-time">00:00:00</span>
+            <span class="clock-period" id="clock-period">AM</span>
+          </div>
+          <div class="clock-date" id="clock-date">LOADING DATE...</div>
+        </div>
+        <div class="header-controls">
+          <div class="lang-toggle" role="group" aria-label="Language selection">
+            <button
+              type="button"
+              class="lang-btn is-active"
+              id="lang-en-btn"
+              data-lang="en-IN"
+              aria-pressed="true"
+              title="English (en-IN)"
+            >EN</button>
+            <button
+              type="button"
+              class="lang-btn"
+              id="lang-hi-btn"
+              data-lang="hi-IN"
+              aria-pressed="false"
+              title="हिंदी (hi-IN)"
+            >हिंदी</button>
+          </div>
+          <button
+            type="button"
+            class="hud-icon-btn"
+            id="voice-toggle"
+            aria-pressed="true"
+            title="Toggle J.A.R.V.I.S Voice Output"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path class="wave wave-1" d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path class="wave wave-2" d="M19 5a10 10 0 0 1 0 14"></path>
+              <line class="mute-slash" x1="22" y1="9" x2="16" y2="15"></line>
+            </svg>
+            <span id="voice-toggle-label">VOICE ON</span>
+          </button>
+          <button
+            type="button"
+            class="hud-icon-btn"
+            id="format-toggle"
+            aria-pressed="false"
+            title="Toggle 12H / 24H Clock"
+          >
+            <span id="format-toggle-label">12H</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN HUD WORKSPACE -->
+    <main class="hud-main">
+      <!-- LEFT TELEMETRY RAIL -->
+      <aside class="hud-panel hud-panel--left" aria-label="Core Telemetry">
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">ARC REACTOR CORE</span>
+            <span class="panel-code">SEC-01</span>
+          </div>
+          <div class="reactor-metrics">
+            <div class="mini-ring-wrap">
+              <svg class="mini-ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="mini-ring__track" cx="50" cy="50" r="40" />
+                <circle class="mini-ring__progress" id="power-ring" cx="50" cy="50" r="40" />
+                <circle class="mini-ring__tick" cx="50" cy="50" r="32" />
+              </svg>
+              <div class="mini-ring__value">
+                <span id="power-pct">98</span><small>%</small>
+              </div>
+            </div>
+            <div class="stat-list">
+              <div class="stat-row">
+                <span class="stat-label">OUTPUT</span>
+                <span class="stat-val" id="reactor-output">3.84 GJ/s</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">CORE TEMP</span>
+                <span class="stat-val" id="reactor-temp">312 K</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">STABILITY</span>
+                <span class="stat-val stat-val--ok" id="reactor-stability">OPTIMAL</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">AUDIO WAVEFORM</span>
+            <span class="panel-code" id="audio-mode-code">PASSIVE</span>
+          </div>
+          <canvas id="wave-canvas" width="280" height="82" aria-label="Audio visualizer waveform"></canvas>
+          <div class="wave-meta">
+            <span>FREQ: <strong id="wave-freq">432 Hz</strong></span>
+            <span>GAIN: <strong id="wave-gain">0.42 dB</strong></span>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">SUBSYSTEMS</span>
+            <span class="panel-code">ACTIVE</span>
+          </div>
+          <ul class="subsystem-list">
+            <li>
+              <span class="sub-dot"></span>
+              <span class="sub-name">NEURAL ENGINE</span>
+              <span class="sub-status" id="sub-neural">READY</span>
+            </li>
+            <li>
+              <span class="sub-dot"></span>
+              <span class="sub-name">VOICE SYNTHESIS</span>
+              <span class="sub-status" id="sub-voice">ACTIVE</span>
+            </li>
+            <li>
+              <span class="sub-dot"></span>
+              <span class="sub-name">DEFENSE MATRIX</span>
+              <span class="sub-status" id="sub-defense">ARMED</span>
+            </li>
+            <li>
+              <span class="sub-dot"></span>
+              <span class="sub-name">SAT-UPLINK</span>
+              <span class="sub-status" id="sub-uplink">LOCKED</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- CENTER HOLOGRAPHIC CORE -->
+      <section class="core-stage" aria-label="J.A.R.V.I.S Holographic Core">
+        <!-- Orbital HUD Callouts -->
+        <div class="core-callout core-callout--tl" aria-hidden="true">
+          <span class="callout-label">AZIMUTH</span>
+          <span class="callout-value" id="hud-azimuth">214.8°</span>
+          <span class="callout-leader"></span>
+        </div>
+        <div class="core-callout core-callout--tr" aria-hidden="true">
+          <span class="callout-label">LATENCY</span>
+          <span class="callout-value" id="hud-latency">0.8 ms</span>
+          <span class="callout-leader"></span>
+        </div>
+        <div class="core-callout core-callout--bl" aria-hidden="true">
+          <span class="callout-label">PROTOCOL</span>
+          <span class="callout-value" id="hud-protocol">STANDARD</span>
+          <span class="callout-leader"></span>
+        </div>
+        <div class="core-callout core-callout--br" aria-hidden="true">
+          <span class="callout-label">SHIELD</span>
+          <span class="callout-value" id="hud-shield">100.0%</span>
+          <span class="callout-leader"></span>
+        </div>
+
+        <!-- Multi-Layer Holographic Core -->
+        <div class="holo-core" id="holo-core">
+          <div class="core-ambient-glow" aria-hidden="true"></div>
+
+          <!-- Expanding Pulse Ripples (active during listening/responding) -->
+          <div class="ripple ripple--1" aria-hidden="true"></div>
+          <div class="ripple ripple--2" aria-hidden="true"></div>
+          <div class="ripple ripple--3" aria-hidden="true"></div>
+
+          <!-- Precision Concentric SVG Hologram -->
+          <svg
+            class="holo-svg"
+            id="holo-svg"
+            viewBox="0 0 600 600"
+            role="img"
+            aria-label="Animated circular holographic rings"
+          >
+            <defs>
+              <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#a8f5ff" stop-opacity="0.55" />
+                <stop offset="32%" stop-color="#00d9ff" stop-opacity="0.28" />
+                <stop offset="68%" stop-color="#0066ff" stop-opacity="0.09" />
+                <stop offset="100%" stop-color="#001a3d" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="arcCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9cf7ff" />
+                <stop offset="50%" stop-color="#00d9ff" />
+                <stop offset="100%" stop-color="#0066ff" />
+              </linearGradient>
+              <linearGradient id="arcElectric" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#00f2ff" stop-opacity="0.95" />
+                <stop offset="50%" stop-color="#008cff" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#00f2ff" stop-opacity="0.95" />
+              </linearGradient>
+              <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Soft Interior Halo -->
+            <circle cx="300" cy="300" r="245" fill="url(#coreHalo)" />
+
+            <!-- Layer 1: Outermost Static Frame & Cardinal Notches -->
+            <g class="ring-layer ring-static">
+              <circle class="r-hairline" cx="300" cy="300" r="286" />
+              <circle class="r-faint-dash" cx="300" cy="300" r="278" />
+              <!-- Cardinal reticle brackets -->
+              <path class="r-bracket" d="M294 8 L300 2 L306 8" />
+              <path class="r-bracket" d="M294 592 L300 598 L306 592" />
+              <path class="r-bracket" d="M8 294 L2 300 L8 306" />
+              <path class="r-bracket" d="M592 294 L598 300 L592 306" />
+              <!-- Subtle coordinate ticks populated cleanly by JS -->
+              <g id="svg-outer-ticks"></g>
+            </g>
+
+            <!-- Layer 2: Outer Rotating Telemetry Arcs (slow CW) -->
+            <g class="ring-layer ring-cw-slow" filter="url(#neonGlow)">
+              <circle class="r-arc-outer" cx="300" cy="300" r="262" />
+              <circle class="r-arc-dots" cx="300" cy="300" r="250" />
+            </g>
+
+            <!-- Layer 3: Counter-Rotating Precision Segmented Ring (CCW medium) -->
+            <g class="ring-layer ring-ccw-med">
+              <circle class="r-seg-band" cx="300" cy="300" r="234" />
+              <circle class="r-thin-accent" cx="300" cy="300" r="222" />
+              <g id="svg-degree-labels"></g>
+            </g>
+
+            <!-- Layer 4: High-Luminance Energy Arcs (CW medium-fast) -->
+            <g class="ring-layer ring-cw-med" filter="url(#neonGlow)">
+              <path class="r-energy-arc" d="M300 94 A206 206 0 0 1 482 204" />
+              <path class="r-energy-arc" d="M506 300 A206 206 0 0 1 396 482" />
+              <path class="r-energy-arc" d="M300 506 A206 206 0 0 1 118 396" />
+              <path class="r-energy-arc" d="M94 300 A206 206 0 0 1 204 118" />
+            </g>
+
+            <!-- Layer 5: Radial Tick Ring (CCW slow) -->
+            <g class="ring-layer ring-ccw-slow">
+              <g id="svg-mid-ticks"></g>
+              <circle class="r-mid-guide" cx="300" cy="300" r="184" />
+            </g>
+
+            <!-- Layer 6: Inner Arc Reactor Blades / Wedges (CW fast on active) -->
+            <g class="ring-layer ring-cw-turbine" filter="url(#neonGlow)">
+              <circle class="r-turbine-base" cx="300" cy="300" r="160" />
+              <g id="svg-turbine-blades"></g>
+            </g>
+
+            <!-- Layer 7: Orbiting Data Nodes (CCW fast) -->
+            <g class="ring-layer ring-ccw-fast" filter="url(#neonGlow)">
+              <circle class="r-orbit-track" cx="300" cy="300" r="134" />
+              <circle class="r-node" cx="300" cy="166" r="4.5" />
+              <circle class="r-node r-node--dim" cx="434" cy="300" r="3" />
+              <circle class="r-node" cx="300" cy="434" r="4.5" />
+              <circle class="r-node r-node--dim" cx="166" cy="300" r="3" />
+            </g>
+
+            <!-- Layer 8: Innermost Glowing Containment Rings -->
+            <g class="ring-layer ring-cw-inner" filter="url(#neonGlow)">
+              <circle class="r-inner-seg" cx="300" cy="300" r="112" />
+              <circle class="r-inner-glow" cx="300" cy="300" r="96" />
+              <circle class="r-inner-fine" cx="300" cy="300" r="84" />
+            </g>
+          </svg>
+
+          <!-- Center Interactive Microphone Button -->
+          <button
+            type="button"
+            class="mic-core-btn"
+            id="mic-btn"
+            aria-label="Activate J.A.R.V.I.S microphone"
+            aria-pressed="false"
+          >
+            <span class="mic-core-ring" aria-hidden="true"></span>
+            <span class="mic-core-surface" aria-hidden="true"></span>
+            <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="2.5" width="6" height="11" rx="3"></rect>
+              <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"></path>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+              <line x1="8.5" y1="21" x2="15.5" y2="21"></line>
+            </svg>
+            <span class="mic-eq" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </span>
+            <span class="mic-caption" id="mic-caption">SPEAK</span>
+          </button>
+        </div>
+
+        <!-- Visual AI State Indicator Pills -->
+        <div class="core-state-strip" aria-label="Voice assistant state">
+          <span class="state-pill is-active" data-pill="standby">STANDBY</span>
+          <span class="state-pill" data-pill="listening">LISTENING</span>
+          <span class="state-pill" data-pill="processing">PROCESSING</span>
+          <span class="state-pill" data-pill="speaking">SPEAKING</span>
+        </div>
+
+        <!-- Live Recognized Speech & Assistant Response Readout -->
+        <div class="response-readout" aria-live="polite">
+          <div class="response-readout__meta">
+            <span class="response-tag" id="response-tag">J.A.R.V.I.S // READY</span>
+            <span class="readout-meta-right">
+              <span class="readout-lang-badge" id="readout-lang-badge">EN-IN</span>
+              <span class="response-state" id="response-state">AWAITING INPUT</span>
+            </span>
+          </div>
+          <div class="transcript-row" id="transcript-row">
+            <span class="transcript-label" id="transcript-label">HEARD</span>
+            <span class="transcript-text" id="transcript-text">Click the center mic and say &ldquo;Hello Jarvis&rdquo;</span>
+          </div>
+          <p class="response-text" id="response-text">
+            All systems are nominal, Sir. Click the central core to speak or enter a command below.
+          </p>
+          <div class="action-bar" id="action-bar" hidden></div>
+        </div>
+      </section>
+
+      <!-- RIGHT TELEMETRY RAIL -->
+      <aside class="hud-panel hud-panel--right" aria-label="System Diagnostics and Log">
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">SYSTEM MATRIX</span>
+            <span class="panel-code">NODE-04</span>
+          </div>
+          <div class="metric-bars">
+            <div class="metric-bar-item">
+              <div class="metric-bar-top">
+                <span>CPU LOAD</span>
+                <span id="cpu-val">24%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="cpu-bar" style="width: 24%"></div></div>
+            </div>
+            <div class="metric-bar-item">
+              <div class="metric-bar-top">
+                <span>MEMORY ALLOC</span>
+                <span id="mem-val">41%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="mem-bar" style="width: 41%"></div></div>
+            </div>
+            <div class="metric-bar-item">
+              <div class="metric-bar-top">
+                <span>NEURAL SYNC</span>
+                <span id="sync-val">99%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill--bright" id="sync-bar" style="width: 99%"></div></div>
+            </div>
+            <div class="metric-bar-item">
+              <div class="metric-bar-top">
+                <span>UPLINK BANDWIDTH</span>
+                <span id="net-val">842 Mb/s</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="net-bar" style="width: 78%"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card panel-card--log">
+          <div class="panel-header">
+            <span class="panel-title">ACTIVITY LOG</span>
+            <button type="button" class="mini-clear-btn" id="clear-log-btn" title="Clear log">CLR</button>
+          </div>
+          <ul class="log-feed" id="log-feed">
+            <li class="log-item log-item--sys">
+              <span class="log-time">INIT</span>
+              <span class="log-msg">Holographic interface initialized.</span>
+            </li>
+            <li class="log-item log-item--jarvis">
+              <span class="log-time">SYS</span>
+              <span class="log-msg">Good morning, Sir. Standing by.</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- BOTTOM COMMAND CONSOLE -->
+    <footer class="hud-footer">
+      <div class="quick-chips" aria-label="Quick commands">
+        <button type="button" class="chip-btn" data-key="hello">Hello Jarvis</button>
+        <button type="button" class="chip-btn" data-key="youtube">Open YouTube</button>
+        <button type="button" class="chip-btn" data-key="google">Open Google</button>
+        <button type="button" class="chip-btn" data-key="chrome">Open Chrome</button>
+        <button type="button" class="chip-btn" data-key="time">Time</button>
+        <button type="button" class="chip-btn" data-key="date">Date</button>
+        <button type="button" class="chip-btn" data-key="overdrive">Overdrive</button>
+        <button type="button" class="chip-btn" data-key="standard">Standard</button>
+        <button type="button" class="chip-btn" data-key="help">Help</button>
+      </div>
+
+      <form class="command-bar" id="command-form" autocomplete="off">
+        <span class="command-prompt" aria-hidden="true">&gt;_</span>
+        <input
+          type="text"
+          id="command-input"
+          class="command-input"
+          placeholder="Enter directive or command, Sir... (Press / to focus, M for mic)"
+          aria-label="Command input"
+          maxlength="240"
+        />
+        <button type="submit" class="command-send-btn" id="command-send-btn" aria-label="Execute command">
+          <span>EXECUTE</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2L11 13"></path>
+            <path d="M22 2L15 22l-4-9-9-4 20-7z"></path>
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
